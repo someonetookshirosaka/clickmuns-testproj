@@ -1,0 +1,1133 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CLICKLAB — Build your own clicker</title>
+    <style>
+      :root {
+        --bg: #e2e5ed;
+        --panel: #d3d9e7;
+        --panel2: #e0e2e8;
+        --line: #969fb4;
+        --muted: #9298a5;
+        --text: #272f3e;
+        --accent: #59cc37;
+        --accent2: #14470d;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          15px/1.5 Inter,
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          Segoe UI,
+          sans-serif;
+      }
+      button,
+      select,
+      input {
+        font: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      header {
+        height: 72px;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 clamp(18px, 5vw, 72px);
+        position: sticky;
+        top: 0;
+        background: #ecedf0ed;
+        backdrop-filter: blur(12px);
+        z-index: 5;
+      }
+      .logo {
+        font-weight: 900;
+        letter-spacing: 0.13em;
+        font-size: 18px;
+      }
+      .logo span {
+        color: var(--accent);
+      }
+      nav {
+        display: flex;
+        gap: 26px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      nav a {
+        color: inherit;
+        text-decoration: none;
+      }
+      .top-cta {
+        background: var(--accent);
+        color: #ffffff;
+        border: 0;
+        padding: 10px 16px;
+        border-radius: 7px;
+        font-weight: 800;
+      }
+      main {
+        max-width: 1240px;
+        margin: auto;
+        padding: 52px 24px 80px;
+      }
+      .eyebrow {
+        color: var(--accent);
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+      h1 {
+        font-size: clamp(36px, 5vw, 62px);
+        line-height: 1.02;
+        letter-spacing: -0.055em;
+        margin: 12px 0 14px;
+        max-width: 700px;
+      }
+      .intro {
+        color: var(--muted);
+        max-width: 590px;
+        margin: 0 0 34px;
+      }
+      .workspace {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(340px, 0.85fr);
+        gap: 18px;
+        align-items: start;
+      }
+      .preview-card,
+      .config-card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        overflow: hidden;
+      }
+      .preview-head {
+        padding: 18px 20px;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .preview-head strong {
+        font-size: 13px;
+        letter-spacing: 0.08em;
+      }
+      .live {
+        color: var(--accent);
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+      }
+      .stage {
+        min-height: 250px;
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        overflow-x: auto;
+        padding: 34px 20px;
+        background: radial-gradient(
+          ellipse at 50% 45%,
+          #888f9e 0%,
+          #6e7383 42%,
+          #5d6373 75%
+        );
+      }
+      .device {
+        width: max-content;
+        min-width: 0;
+        min-height: 0;
+        border-radius: 18px;
+        padding: 12px;
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 7px;
+        box-shadow:
+          0 24px 45px #0008,
+          inset 0 2px 2px #ffffff22;
+        transform: perspective(900px) rotateX(8deg);
+        transition: 0.2s;
+        background: #343942;
+        border: 1px solid #ffffff20;
+      }
+      .key {
+        flex: 0 0 48px;
+        width: 48px;
+        height: 48px;
+        border-radius: 11px;
+        background: #e9e9e5;
+        color: #222;
+        display: grid;
+        place-items: center;
+        position: relative;
+        box-shadow:
+          0 6px 0 #a4a5a4,
+          0 8px 12px #0006;
+        font-size: 10px;
+        font-weight: 900;
+        letter-spacing: 0.08em;
+        transition: 0.2s;
+      }
+      .key:after {
+        content: "";
+        position: absolute;
+        inset: 7px;
+        border: 1px solid #00000012;
+        border-radius: 7px;
+      }
+      .key small {
+        font-size: 8px;
+        opacity: 0.55;
+      }
+
+      .preview-foot {
+        display: flex;
+        justify-content: space-between;
+        padding: 14px 20px;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .config-card {
+        padding: 22px;
+      }
+      .section-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin: 0 0 15px;
+      }
+      .section-title h2 {
+        font-size: 16px;
+        margin: 0;
+      }
+      .step {
+        font-size: 10px;
+        color: var(--muted);
+        letter-spacing: 0.12em;
+      }
+      .field {
+        margin: 0 0 22px;
+      }
+      .field label {
+        display: flex;
+        justify-content: space-between;
+        font-size: 12px;
+        font-weight: 750;
+        margin-bottom: 9px;
+      }
+      .field label span {
+        color: var(--muted);
+        font-weight: 500;
+      }
+      .options {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .choice {
+        border: 1px solid var(--line);
+        background: var(--panel2);
+        color: var(--text);
+        border-radius: 8px;
+        padding: 9px 11px;
+        font-size: 12px;
+      }
+      .choice.active {
+        border-color: var(--accent);
+        color: var(--accent);
+        background: #c7ff4a12;
+      }
+      .swatches {
+        display: flex;
+        gap: 10px;
+      }
+      .swatch {
+        width: 31px;
+        height: 31px;
+        border-radius: 50%;
+        border: 2px solid transparent;
+        outline: 1px solid #ffffff28;
+      }
+      .swatch.active {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+      }
+      input[type="range"] {
+        width: 100%;
+        accent-color: var(--accent);
+      }
+      .range-meta {
+        display: flex;
+        justify-content: space-between;
+        color: var(--muted);
+        font-size: 11px;
+        margin-top: 3px;
+      }
+      select {
+        width: 100%;
+        background: var(--panel2);
+        color: var(--text);
+        border: 1px solid var(--line);
+        padding: 11px;
+        border-radius: 8px;
+      }
+      .divider {
+        height: 1px;
+        background: var(--line);
+        margin: 20px 0;
+      }
+      .summary {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 8px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .summary strong {
+        color: var(--text);
+      }
+      .price {
+        font-size: 28px;
+        font-weight: 900;
+        color: var(--accent);
+        letter-spacing: -0.04em;
+      }
+      .add {
+        width: 100%;
+        border: 0;
+        background: var(--accent);
+        color: #111;
+        font-weight: 900;
+        border-radius: 8px;
+        padding: 14px;
+        margin-top: 16px;
+      }
+      .add:hover,
+      .top-cta:hover {
+        background: var(--accent2);
+      }
+      .note {
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 12px;
+      }
+      .feature-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin-top: 18px;
+      }
+      .feature {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 15px;
+        background: #d7dae1;
+      }
+      .feature b {
+        display: block;
+        font-size: 12px;
+        margin-bottom: 4px;
+      }
+      .feature span {
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .toast {
+        position: fixed;
+        bottom: 22px;
+        left: 50%;
+        transform: translate(-50%, 20px);
+        background: var(--accent);
+        color: #111;
+        padding: 12px 18px;
+        border-radius: 9px;
+        font-weight: 800;
+        font-size: 13px;
+        opacity: 0;
+        transition: 0.25s;
+        pointer-events: none;
+        z-index: 9;
+      }
+      .toast.show {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+      .palette {
+        flex-wrap: wrap;
+        row-gap: 12px;
+      }
+      .palette .swatch {
+        width: 28px;
+        height: 28px;
+        flex: 0 0 28px;
+      }
+      .palette-caption {
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 9px;
+      }
+      .count-control {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .count-control input[type="range"] {
+        flex: 1;
+      }
+      .count-control input[type="number"] {
+        width: 65px;
+        background: var(--panel2);
+        border: 1px solid var(--line);
+        color: var(--text);
+        padding: 7px;
+        border-radius: 7px;
+      }
+      .key-editors {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px;
+      }
+      .key-editor {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        background: var(--panel2);
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        padding: 6px;
+      }
+      .key-editor b {
+        font-size: 10px;
+        color: var(--muted);
+        min-width: 20px;
+      }
+      .key-editor input {
+        width: 100%;
+        min-width: 0;
+        background: transparent;
+        color: var(--text);
+        border: 0;
+        outline: 0;
+        font-size: 13px;
+      }
+      @media (max-width: 850px) {
+        .workspace {
+          grid-template-columns: 1fr;
+        }
+        .stage {
+          min-height: 340px;
+        }
+        nav {
+          display: none;
+        }
+      }
+      @media (max-width: 500px) {
+        main {
+          padding: 34px 14px 55px;
+        }
+        .feature-row {
+          grid-template-columns: 1fr;
+        }
+        .device {
+          gap: 6px;
+          padding: 10px;
+        }
+        .key {
+          flex-basis: 42px;
+          width: 42px;
+          height: 42px;
+        }
+        .config-card {
+          padding: 17px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="logo">CLICK<span>มัน(ส์)</span></div>
+      <button
+        class="top-cta"
+        onclick="
+          document
+            .querySelector('#builder')
+            .scrollIntoView({ behavior: 'smooth' })
+        "
+      >
+        BUILD YOURS ↗
+      </button>
+    </header>
+    <main>
+      <div class="eyebrow">PERSONAL CLICKER STUDIO / CAMB*DIA</div>
+      <h1>
+        A little click.<br /><span style="color: var(--accent)"
+          >click po* click ma*</span
+        >
+      </h1>
+      <p class="intro">text arai mai ru, ai kian wai leoy lob.</p>
+      <div class="workspace" id="builder">
+        <section class="preview-card">
+          <div class="preview-head">
+            <strong>YOUR CLICKER / LIVE PREVIEW</strong
+            ><span class="live">● LIVE CONFIG</span>
+          </div>
+          <div class="stage"><div class="device" id="device"></div></div>
+          <div class="preview-foot">
+            <span>CONCEPT RENDER · NOT TO SCALE</span
+            ><span id="layoutLabel">Single row · 8 keys</span>
+          </div>
+        </section>
+        <section class="config-card">
+          <div class="section-title">
+            <h2>Configure your build</h2>
+            <span class="step">01 — 05</span>
+          </div>
+          <div class="field">
+            <label>01 / Case colour <span>3D-printed shell</span></label>
+            <div class="swatches palette" id="caseColors">
+              <button
+                class="swatch"
+                data-color="#171717"
+                data-name="Black"
+                style="background: #171717"
+                title="Black"
+                aria-label="Black"
+              ></button>
+              <button
+                class="swatch"
+                data-color="#FFFFFF"
+                data-name="White"
+                style="background: #ffffff"
+                title="White"
+                aria-label="White"
+              ></button>
+              <button
+                class="swatch active"
+                data-color="#D93636"
+                data-name="Red"
+                style="background: #d93636"
+                title="Red"
+                aria-label="Red"
+              ></button>
+              <button
+                class="swatch"
+                data-color="#F28C28"
+                data-name="Orange"
+                style="background: #f28c28"
+                title="Orange"
+                aria-label="Orange"
+              ></button>
+              <button
+                class="swatch"
+                data-color="#F2D43D"
+                data-name="Yellow"
+                style="background: #f2d43d"
+                title="Yellow"
+                aria-label="Yellow"
+              ></button>
+              <button
+                class="swatch"
+                data-color="#36A657"
+                data-name="Green"
+                style="background: #36a657"
+                title="Green"
+                aria-label="Green"
+              ></button>
+              <button
+                class="swatch"
+                data-color="#ED8FB5"
+                data-name="Pink"
+                style="background: #ed8fb5"
+                title="Pink"
+                aria-label="Pink"
+              ></button>
+              <button
+                class="swatch"
+                data-color="#3978D4"
+                data-name="Blue"
+                style="background: #3978d4"
+                title="Blue"
+                aria-label="Blue"
+              ></button>
+              <button
+                class="swatch"
+                data-color="#83D5E8"
+                data-name="Light blue"
+                style="background: #83d5e8"
+                title="Light blue"
+                aria-label="Light blue"
+              ></button>
+              <button
+                class="swatch"
+                data-color="#B98768"
+                data-name="Rose gold"
+                style="background: #b98768"
+                title="Rose gold"
+                aria-label="Rose gold"
+              ></button>
+              <button
+                class="swatch"
+                data-color="#9AB89A"
+                data-name="Silk green"
+                style="background: #9ab89a"
+                title="Silk green"
+                aria-label="Silk green"
+              ></button>
+              <button
+                class="swatch"
+                data-color="#8956C7"
+                data-name="Purple"
+                style="background: #8956c7"
+                title="Purple"
+                aria-label="Purple"
+              ></button>
+            </div>
+            <div class="palette-caption" id="caseColorName">Selected: Red</div>
+          </div>
+          <div class="field">
+            <label>02 / Key colour <span>Keycap body</span></label>
+            <div class="swatches palette" id="caps">
+              <button
+                class="swatch"
+                data-color="#171717"
+                data-name="Black"
+                style="background: #171717"
+                title="Black"
+                aria-label="Black"
+              ></button>
+              <button
+                class="swatch"
+                data-color="#FFFFFF"
+                data-name="White"
+                style="background: #ffffff"
+                title="White"
+                aria-label="White"
+              ></button>
+              <button
+                class="swatch active"
+                data-color="#D93636"
+                data-name="Red"
+                style="background: #d93636"
+                title="Red"
+                aria-label="Red"
+              ></button>
+              <button
+                class="swatch"
+                data-color="#F28C28"
+                data-name="Orange"
+                style="background: #f28c28"
+                title="Orange"
+                aria-label="Orange"
+              ></button>
+              <button
+                class="swatch"
+                data-color="#F2D43D"
+                data-name="Yellow"
+                style="background: #f2d43d"
+                title="Yellow"
+                aria-label="Yellow"
+              ></button>
+              <button
+                class="swatch"
+                data-color="#36A657"
+                data-name="Green"
+                style="background: #36a657"
+                title="Green"
+                aria-label="Green"
+              ></button>
+              <button
+                class="swatch"
+                data-color="#ED8FB5"
+                data-name="Pink"
+                style="background: #ed8fb5"
+                title="Pink"
+                aria-label="Pink"
+              ></button>
+              <button
+                class="swatch"
+                data-color="#3978D4"
+                data-name="Blue"
+                style="background: #3978d4"
+                title="Blue"
+                aria-label="Blue"
+              ></button>
+              <button
+                class="swatch"
+                data-color="#83D5E8"
+                data-name="Light blue"
+                style="background: #83d5e8"
+                title="Light blue"
+                aria-label="Light blue"
+              ></button>
+              <button
+                class="swatch"
+                data-color="#B98768"
+                data-name="Rose gold"
+                style="background: #b98768"
+                title="Rose gold"
+                aria-label="Rose gold"
+              ></button>
+              <button
+                class="swatch"
+                data-color="#9AB89A"
+                data-name="Silk green"
+                style="background: #9ab89a"
+                title="Silk green"
+                aria-label="Silk green"
+              ></button>
+              <button
+                class="swatch"
+                data-color="#8956C7"
+                data-name="Purple"
+                style="background: #8956c7"
+                title="Purple"
+                aria-label="Purple"
+              ></button>
+            </div>
+            <div class="palette-caption" id="capColorName">Selected: Red</div>
+          </div>
+          <div class="field">
+            <label
+              >03 / Text colour <span>Characters printed on keys</span></label
+            >
+            <div class="swatches palette" id="textColors">
+              <button
+                class="swatch active"
+                data-color="#FFFFFF"
+                data-name="White"
+                style="background: #ffffff"
+                title="White"
+                aria-label="White"
+              ></button>
+              <button
+                class="swatch"
+                data-color="#171717"
+                data-name="Black"
+                style="background: #171717"
+                title="Black"
+                aria-label="Black"
+              ></button>
+              <button
+                class="swatch"
+                data-color="#D93636"
+                data-name="Red"
+                style="background: #d93636"
+                title="Red"
+                aria-label="Red"
+              ></button>
+              <button
+                class="swatch"
+                data-color="#F28C28"
+                data-name="Orange"
+                style="background: #f28c28"
+                title="Orange"
+                aria-label="Orange"
+              ></button>
+              <button
+                class="swatch"
+                data-color="#F2D43D"
+                data-name="Yellow"
+                style="background: #f2d43d"
+                title="Yellow"
+                aria-label="Yellow"
+              ></button>
+              <button
+                class="swatch"
+                data-color="#36A657"
+                data-name="Green"
+                style="background: #36a657"
+                title="Green"
+                aria-label="Green"
+              ></button>
+              <button
+                class="swatch"
+                data-color="#ED8FB5"
+                data-name="Pink"
+                style="background: #ed8fb5"
+                title="Pink"
+                aria-label="Pink"
+              ></button>
+              <button
+                class="swatch"
+                data-color="#3978D4"
+                data-name="Blue"
+                style="background: #3978d4"
+                title="Blue"
+                aria-label="Blue"
+              ></button>
+              <button
+                class="swatch"
+                data-color="#83D5E8"
+                data-name="Light blue"
+                style="background: #83d5e8"
+                title="Light blue"
+                aria-label="Light blue"
+              ></button>
+              <button
+                class="swatch"
+                data-color="#B98768"
+                data-name="Rose gold"
+                style="background: #b98768"
+                title="Rose gold"
+                aria-label="Rose gold"
+              ></button>
+              <button
+                class="swatch"
+                data-color="#9AB89A"
+                data-name="Silk green"
+                style="background: #9ab89a"
+                title="Silk green"
+                aria-label="Silk green"
+              ></button>
+              <button
+                class="swatch"
+                data-color="#8956C7"
+                data-name="Purple"
+                style="background: #8956c7"
+                title="Purple"
+                aria-label="Purple"
+              ></button>
+            </div>
+            <div class="palette-caption" id="textColorName">
+              Selected: White
+            </div>
+          </div>
+          <div class="field">
+            <label>03 / Switch type <span>Click feel & sound</span></label
+            ><select id="switch">
+              <option value="35">Linear — smooth / quiet</option>
+              <option value="45" selected>Tactile — noticeable bump</option>
+              <option value="55">Clicky — crisp audible click</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>04 / Keys number <span id="countText">8 keys</span></label>
+            <div class="count-control">
+              <input id="count" type="range" min="1" max="16" value="8" /><input
+                id="countNumber"
+                type="number"
+                min="1"
+                max="16"
+                value="8"
+                aria-label="Number of keys"
+              />
+            </div>
+            <div class="range-meta">
+              <span>1 switch</span><span>16 switches</span>
+            </div>
+          </div>
+          <div class="field">
+            <label
+              >06 / Key labels <span>Up to 1 characters per key</span></label
+            >
+            <div id="keyEditors" class="key-editors"></div>
+            <p class="note">
+              Each key supports up to 1 basic English letters, numbers, or
+              symbols. Thai characters are not supported.
+            </p>
+          </div>
+          <div class="divider"></div>
+          <div class="summary">
+            <span>Base price (1 key)</span><strong>฿49</strong
+            ><span>Each additional key</span><strong>+฿10</strong
+            ><span>Premium colour surcharge</span
+            ><strong id="premiumPrice">฿0</strong><span>Estimated total</span
+            ><strong class="price" id="total">฿49</strong>
+          </div>
+          <button class="add" id="exportBtn">EXPORT SELLER PNG ↗</button>
+          <button
+            class="add"
+            id="copyBtn"
+            style="margin-top: 8px; background: #30343d; color: #f3f4f6"
+          >
+            COPY TEXT CONFIG
+          </button>
+          <p class="note">
+            PNG includes a single-row top view, labels and build notes. It is a
+            design brief, not a 3D-printable STL/CAD file. Seller must confirm
+            switch footprint, tolerances and internal mounting.
+          </p>
+        </section>
+      </div>
+      <div class="feature-row" id="details">
+        <div class="feature">
+          <b>01 / Printed shell</b><span>dave gu hod sus 🗣🔥</span>
+        </div>
+        <div class="feature">
+          <b>02 / Your switch feel</b><span>dave gu hod sus 🗣🔥</span>
+        </div>
+        <div class="feature">
+          <b>03 / Made to fidget</b><span>dave gu hod sus 🗣🔥</span>
+        </div>
+      </div>
+    </main>
+    <div class="toast" id="toast">Configuration copied.</div>
+    <script>
+      const device = document.getElementById("device"),
+        count = document.getElementById("count"),
+        switchSelect = document.getElementById("switch");
+      let caseColor = "#D93636",
+        capColor = "#D93636",
+        textColor = "#FFFFFF",
+        keyLabels = Array(8).fill("A");
+      function syncEditors() {
+        const n = +count.value,
+          host = document.getElementById("keyEditors");
+        while (keyLabels.length < n) keyLabels.push("A");
+        keyLabels = keyLabels.slice(0, n);
+        host.innerHTML = "";
+        keyLabels.forEach((v, i) => {
+          const w = document.createElement("label");
+          w.className = "key-editor";
+          const ix = document.createElement("b");
+          ix.textContent = String(i + 1).padStart(2, "0");
+          const inp = document.createElement("input");
+          inp.type = "text";
+          inp.maxLength = 2;
+          inp.value = v;
+          inp.addEventListener("keydown", (e) => {
+            if (e.key.length === 1 && inp.value.length >= 2) {
+              e.preventDefault();
+            }
+          });
+          inp.placeholder = "Max 2 chars";
+          inp.setAttribute("aria-label", "Label for key " + (i + 1));
+          inp.addEventListener("input", () => {
+            const clean = inp.value.replace(/[^\x20-\x7E]/g, "").slice(0, 2);
+            if (inp.value !== clean) inp.value = clean;
+            keyLabels[i] = clean;
+            render();
+          });
+          w.append(ix, inp);
+          host.appendChild(w);
+        });
+      }
+      function render() {
+        const n = +count.value;
+        document.getElementById("countNumber").value = n;
+        device.innerHTML = "";
+        device.style.background = caseColor;
+        device.className = "device";
+        for (let i = 0; i < n; i++) {
+          const k = document.createElement("div");
+          k.className = "key";
+          k.style.background = capColor;
+          k.style.color = textColor;
+          const t = document.createElement("div");
+          t.textContent = keyLabels[i] ?? "A";
+          t.style.cssText =
+            "max-width:100%;overflow:hidden;text-align:center;padding:2px;font-size:11px;line-height:1.1";
+          k.appendChild(t);
+          device.appendChild(k);
+        }
+        document.getElementById("countText").textContent =
+          n + " key" + (n === 1 ? "" : "s");
+        document.getElementById("layoutLabel").textContent =
+          "Single row · " + n + " keys";
+        const caseName =
+          document.querySelector("#caseColors .active")?.dataset.name || "";
+        const capName =
+          document.querySelector("#caps .active")?.dataset.name || "";
+        const premium =
+          ["Silk green", "Rose gold"].includes(caseName) ||
+          ["Silk green", "Rose gold"].includes(capName)
+            ? 10
+            : 0;
+        const total = 49 + Math.max(0, n - 1) * 10 + premium;
+        document.getElementById("premiumPrice").textContent = "฿" + premium;
+        document.getElementById("total").textContent = "฿" + total;
+      }
+      function bindPalette(selector, setter, labelId) {
+        document.querySelectorAll(selector + " .swatch").forEach((b) =>
+          b.addEventListener("click", () => {
+            document
+              .querySelectorAll(selector + " .swatch")
+              .forEach((x) => x.classList.remove("active"));
+            b.classList.add("active");
+            setter(b.dataset.color);
+            document.getElementById(labelId).textContent =
+              "Selected: " + b.dataset.name;
+            render();
+          }),
+        );
+      }
+      bindPalette("#caseColors", (v) => (caseColor = v), "caseColorName");
+      bindPalette("#caps", (v) => (capColor = v), "capColorName");
+      bindPalette("#textColors", (v) => (textColor = v), "textColorName");
+      count.addEventListener("input", () => {
+        syncEditors();
+        render();
+      });
+      document.getElementById("countNumber").addEventListener("input", (e) => {
+        let v = Math.max(1, Math.min(16, Number(e.target.value) || 1));
+        count.value = v;
+        syncEditors();
+        render();
+      });
+      switchSelect.addEventListener("change", render);
+      function configText() {
+        return `CLICKLAB BUILD BRIEF\nCase colour: ${caseColor}\nKeycap colour: ${capColor}\nText colour: ${textColor}\nSwitch: ${switchSelect.options[switchSelect.selectedIndex].text}\nSwitch count: ${count.value}\nLayout: Single straight row\nKey labels: ${keyLabels.map((v, i) => `${i + 1}: ${v || "(blank)"}`).join(" | ")}\nPricing: ฿49 for the first key + ฿10 per additional key + ฿10 premium colour surcharge if Silk Green or Rose Gold is selected (case or keycap; charged once)
+Estimated price: ${document.getElementById("total").textContent}\nNOTE: Confirm exact switch footprint, mounting, plate thickness, electronics and tolerances with maker. PNG is a design brief, not CAD/STL.`;
+      }
+      document.getElementById("copyBtn").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(configText());
+          toast("Configuration copied.");
+        } catch (e) {
+          toast("Clipboard unavailable — use PNG export.");
+        }
+      });
+      document.getElementById("exportBtn").addEventListener("click", exportPNG);
+      function exportPNG() {
+        const n = +count.value,
+          c = document.createElement("canvas");
+        c.width = 1600;
+        c.height = 900;
+        const x = c.getContext("2d");
+        x.fillStyle = "#f4f4f0";
+        x.fillRect(0, 0, 1600, 900);
+        x.fillStyle = "#17191e";
+        x.font = "900 44px Arial";
+        x.fillText("CLICKLAB / BUILD BRIEF", 80, 86);
+        x.fillStyle = "#60656f";
+        x.font = "20px Arial";
+        x.fillText("CUSTOM MECHANICAL CLICKER · SINGLE-ROW TOP VIEW", 82, 124);
+        const bx = 80,
+          by = 200,
+          bw = 900,
+          bh = 220;
+        x.fillStyle = caseColor;
+        rr(x, bx, by, bw, bh, 28);
+        x.fill();
+        const gap = 12,
+          sz = Math.min(68, (bw - 48 - (n - 1) * gap) / n),
+          tw = n * sz + (n - 1) * gap,
+          sx = bx + (bw - tw) / 2,
+          sy = by + (bh - sz) / 2;
+        for (let i = 0; i < n; i++) {
+          const xx = sx + i * (sz + gap);
+          x.fillStyle = capColor;
+          rr(x, xx, sy, sz, sz, 12);
+          x.fill();
+          x.strokeStyle = "#00000025";
+          x.lineWidth = 2;
+          rr(x, xx + 5, sy + 5, sz - 10, sz - 10, 8);
+          x.stroke();
+          const label = keyLabels[i] || "";
+          x.fillStyle = textColor;
+          x.textAlign = "center";
+          x.textBaseline = "middle";
+          x.font = "700 25px Arial";
+          x.fillText(label, xx + sz / 2, sy + sz / 2, sz - 10);
+          x.textAlign = "left";
+          x.textBaseline = "alphabetic";
+        }
+        const ox = 1040;
+        x.fillStyle = "#17191e";
+        x.font = "bold 27px Arial";
+        x.fillText("BUILD SPECIFICATION", ox, 205);
+        const specs = [
+          ["Keys number", n],
+          ["Layout", "Single straight row"],
+          ["Base price (1 key)", "฿49"],
+          ["Each additional key", "+฿10"],
+          [
+            "Premium colour surcharge",
+            document.getElementById("premiumPrice").textContent,
+          ],
+          ["Estimated total", document.getElementById("total").textContent],
+          ["Text colour", textColor.toUpperCase()],
+          [
+            "Switch type",
+            switchSelect.options[switchSelect.selectedIndex].text.split(
+              " — ",
+            )[0],
+          ],
+          [
+            "Case colour",
+            document.querySelector("#caseColors .active").dataset.name,
+          ],
+          ["Key colour", document.querySelector("#caps .active").dataset.name],
+        ];
+        let yy = 252;
+        specs.forEach(([a, b]) => {
+          x.fillStyle = "#70757d";
+          x.font = "18px Arial";
+          x.fillText(a, ox, yy);
+          x.fillStyle = "#17191e";
+          x.font = "bold 19px Arial";
+          x.fillText(String(b), ox, yy + 25);
+          yy += 52;
+        });
+        x.fillStyle = "#17191e";
+        x.font = "bold 24px Arial";
+        x.fillText("KEY LABELS / INDEX", 80, 520);
+        x.font = "19px Arial";
+        x.fillStyle = "#40444c";
+        for (let i = 0; i < n; i++)
+          x.fillText(
+            `${String(i + 1).padStart(2, "0")}  ${keyLabels[i] || "(blank)"}`,
+            80 + (i % 8) * 190,
+            565 + Math.floor(i / 8) * 35,
+          );
+        x.fillStyle = "#5d626b";
+        x.font = "17px Arial";
+        x.fillText(
+          "SELLER: Confirm exact switch footprint, plate thickness, tolerances, mounting and electronics before fabrication.",
+          80,
+          790,
+        );
+        x.fillText(
+          "One straight row. Visual brief only — not CAD/STL.",
+          80,
+          824,
+        );
+        c.toBlob((blob) => {
+          if (!blob) {
+            toast("PNG export failed.");
+            return;
+          }
+          const url = URL.createObjectURL(blob),
+            a = document.createElement("a");
+          a.href = url;
+          a.download = "clicklab-seller-build-brief.png";
+          a.click();
+          URL.revokeObjectURL(url);
+          toast("Seller PNG exported.");
+        }, "image/png");
+      }
+      function rr(c, x, y, w, h, r) {
+        c.beginPath();
+        c.moveTo(x + r, y);
+        c.arcTo(x + w, y, x + w, y + h, r);
+        c.arcTo(x + w, y + h, x, y + h, r);
+        c.arcTo(x, y + h, x, y, r);
+        c.arcTo(x, y, x + w, y, r);
+        c.closePath();
+      }
+      function toast(s) {
+        const t = document.getElementById("toast");
+        t.textContent = s;
+        t.classList.add("show");
+        setTimeout(() => t.classList.remove("show"), 2200);
+      }
+      syncEditors();
+      render();
+    </script>
+  </body>
+</html>
